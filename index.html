@@ -1,73 +1,1092 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AgriFlow | Visualisasi rantai pasok beras</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="app">
+  <title>AgriFlow: rantai pasok beras</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="AgriFlow, beranda">
-        <span class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3c4 2 6 6 5 10-1 3-3 5-5 8-2-3-4-5-5-8-1-4 1-8 5-10z" fill="#fff"/><path d="M12 7v13" stroke="#3f5b3a" stroke-width="1.6" stroke-linecap="round"/></svg>
-        </span>
-        <span>
-          <strong>AgriFlow</strong>
-          <small>Visualisasi rantai pasok beras | Kab. Jember</small>
-        </span>
-      </a>
-      <nav class="nav" aria-label="Menu utama">
-        <a href="#" class="active" aria-current="page">Beranda</a>
-        <a href="#">Tentang Data</a>
-        <a href="#">Panduan</a>
+  <style>
+    :root {
+      --bg: #f5ebd7;
+      --card: #fbf6e9;
+      --ink: #2e241c;
+      --g: #3d5a3a;
+      --r: #c25b3a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.7 Poppins, system-ui, sans-serif;
+    }
+
+    main {
+      width: min(100% - 40px, 1180px);
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 4px 0 22px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid rgba(46, 36, 28, 0.12);
+    }
+
+    header b {
+      display: inline-block;
+      margin-bottom: 2px;
+      font-size: 25px;
+      color: var(--g);
+    }
+
+    header small {
+      color: #766b5d;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav a {
+      color: var(--ink);
+      text-decoration: none;
+      padding: 9px 17px;
+      border-radius: 24px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    nav a:hover {
+      background: rgba(61, 90, 58, 0.12);
+    }
+
+    nav a.on {
+      background: var(--g);
+      color: #fff;
+    }
+
+    #view {
+      min-height: 300px;
+      padding-bottom: 18px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr);
+      gap: 28px;
+      margin: 28px 0 36px;
+      align-items: center;
+    }
+
+    .row > * {
+      min-width: 0;
+    }
+
+    .row.home {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: 36px;
+      margin-top: 18px;
+      margin-bottom: 42px;
+    }
+
+    .row.home > div:first-child {
+      padding: 12px 4px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    #stage {
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 26px;
+      background: var(--card);
+      border: 1px solid rgba(46, 36, 28, 0.07);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(46, 36, 28, 0.06);
+    }
+
+    .card h2 {
+      margin: 8px 0 14px;
+      line-height: 1.35;
+    }
+
+    .card p {
+      margin: 12px 0 18px;
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      color: var(--g);
+      font-size: clamp(32px, 4vw, 44px);
+      line-height: 1.2;
+    }
+
+    h2 {
+      color: var(--ink);
+    }
+
+    p {
+      margin: 14px 0;
+    }
+
+    ol {
+      padding-left: 22px;
+      margin: 16px 0 22px;
+    }
+
+    ol li {
+      padding-left: 5px;
+      margin: 8px 0;
+    }
+
+    button,
+    .btn,
+    select {
+      display: inline-block;
+      padding: 10px 18px;
+      border: 1px solid var(--g);
+      border-radius: 24px;
+      background: var(--card);
+      color: var(--g);
+      font: 600 14px Poppins, sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    button:hover,
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(46, 36, 28, 0.12);
+    }
+
+    .pri {
+      background: var(--g);
+      color: #fff;
+    }
+
+    [data-go] {
+      cursor: pointer;
+    }
+
+    [data-go]:hover {
+      filter: brightness(1.12);
+    }
+
+    .anim {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .cloud { animation: cloud 14s ease-in-out infinite alternate; }
+    .sway { animation: sway 2.4s ease-in-out infinite; transform-origin: bottom; }
+    .pulse { animation: pulse 3s infinite alternate; }
+    .spin { animation: spin 1.6s linear infinite; }
+    .cruise { animation: cruise 9s linear infinite; }
+    .cut { transform-origin: 0 0; animation: cut .8s ease-in-out infinite alternate; }
+    .rise { animation: rise 2s infinite alternate; }
+    .seed { animation: seed 1.2s linear infinite; }
+    .grow { animation: grow 4s ease-out infinite both; transform-origin: bottom; }
+    .walk { animation: walk 6s linear infinite; }
+    .plant { animation: plant 6s infinite both; transform-origin: bottom; }
+    .fwalk { animation: fwalk 6s infinite; }
+    .give { animation: give 6s infinite; }
+    .pay { animation: pay 6s infinite; }
+    .pour { animation: pour 1.2s linear infinite; }
+    .out { animation: out 1.2s linear infinite; }
+    .item { animation: item 8s linear infinite; }
+    .empty { animation: empty 8s step-end infinite; }
+    .full { animation: full 8s step-end infinite; }
+    .fill { animation: fill 2s linear infinite; }
+    .press { animation: press 2s ease-in-out infinite; }
+    .load { animation: load 6s infinite; }
+    .drive { animation: drive 6s ease-in-out infinite; }
+    .arrive { animation: arrive 6s infinite; }
+    .unload { animation: unload 6s infinite both; }
+    .buyer { animation: buyer 6s infinite; }
+    .money { animation: money 6s infinite; }
+    .take { animation: take 6s infinite; }
+
+    #stage .anim {
+      animation-play-state: paused;
+    }
+
+    #stage .cloud,
+    #stage .sway,
+    #stage .pulse,
+    #stage.playing .anim,
+    #stage.home-s .anim {
+      animation-play-state: running;
+    }
+
+    @keyframes cloud {
+      to {
+        transform: translateX(60px);
+      }
+    }
+
+    @keyframes sway {
+      0%, 100% {
+        transform: rotate(-4deg);
+      }
+
+      50% {
+        transform: rotate(5deg);
+      }
+    }
+
+    @keyframes pulse {
+      to {
+        transform: scale(1.12);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes cut {
+      from {
+        transform: rotate(-25deg);
+      }
+
+      to {
+        transform: rotate(30deg);
+      }
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(14px);
+      }
+
+      to {
+        transform: translateY(-6px);
+      }
+    }
+
+    @keyframes cruise {
+      from {
+        transform: translateX(-450px);
+      }
+
+      to {
+        transform: translateX(520px);
+      }
+    }
+
+    @keyframes seed {
+      from {
+        transform: translateY(-20px);
+      }
+
+      to {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes grow {
+      0% {
+        transform: scale(0);
+      }
+
+      60%, 100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes walk {
+      to {
+        transform: translateX(504px);
+      }
+    }
+
+    @keyframes plant {
+      0% {
+        transform: scale(0);
+      }
+
+      8%, 100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes fwalk {
+      0%, 100% {
+        transform: none;
+      }
+
+      40%, 75% {
+        transform: translateX(200px);
+      }
+    }
+
+    @keyframes give {
+      0% {
+        transform: none;
+        opacity: 1;
+      }
+
+      40% {
+        transform: translateX(200px);
+      }
+
+      55%, 85% {
+        transform: translateX(330px);
+        opacity: 1;
+      }
+
+      90%, 99% {
+        transform: translateX(330px);
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes pay {
+      0%, 55% {
+        opacity: 0;
+        transform: none;
+      }
+
+      58% {
+        opacity: 1;
+      }
+
+      75% {
+        opacity: 1;
+        transform: translateX(-80px);
+      }
+
+      78%, 100% {
+        opacity: 0;
+        transform: translateX(-80px);
+      }
+    }
+
+    @keyframes pour {
+      0% {
+        transform: none;
+      }
+
+      100% {
+        transform: translateY(75px);
+      }
+    }
+
+    @keyframes out {
+      from {
+        transform: none;
+      }
+
+      to {
+        transform: translateY(22px);
+      }
+    }
+
+    @keyframes item {
+      0% {
+        transform: none;
+        opacity: 0;
+      }
+
+      3%, 12.5% {
+        transform: none;
+        opacity: 1;
+      }
+
+      25%, 37.5% {
+        transform: translateX(150px);
+      }
+
+      50%, 62.5% {
+        transform: translateX(300px);
+      }
+
+      75%, 87.5% {
+        transform: translateX(450px);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateX(600px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes empty {
+      0% {
+        opacity: 1;
+      }
+
+      62.5%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes full {
+      0% {
+        opacity: 0;
+      }
+
+      62.5%, 100% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fill {
+      0% {
+        opacity: 1;
+        transform: none;
+      }
+
+      48% {
+        opacity: 1;
+        transform: translateY(14px);
+      }
+
+      52%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes press {
+      0%, 50%, 100% {
+        transform: none;
+      }
+
+      25% {
+        transform: translateY(30px);
+      }
+    }
+
+    @keyframes load {
+      0% {
+        transform: none;
+        opacity: 1;
+      }
+
+      28% {
+        transform: translate(110px, -32px);
+        opacity: 1;
+      }
+
+      30%, 99% {
+        transform: translate(110px, -32px);
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes drive {
+      0%, 30% {
+        transform: none;
+      }
+
+      80%, 100% {
+        transform: translateX(210px);
+      }
+    }
+
+    @keyframes arrive {
+      0% {
+        transform: translateX(-380px);
+      }
+
+      35%, 100% {
+        transform: none;
+      }
+    }
+
+    @keyframes unload {
+      0%, 38% {
+        opacity: 0;
+        transform: none;
+      }
+
+      40% {
+        opacity: 1;
+      }
+
+      65% {
+        opacity: 1;
+        transform: translate(230px, 0);
+      }
+
+      68%, 100% {
+        opacity: 0;
+        transform: translate(230px, 0);
+      }
+    }
+
+    @keyframes buyer {
+      0%, 100% {
+        transform: none;
+      }
+
+      35%, 60% {
+        transform: translateX(220px);
+      }
+
+      95% {
+        transform: none;
+      }
+    }
+
+    @keyframes money {
+      0%, 34% {
+        opacity: 0;
+        transform: none;
+      }
+
+      36% {
+        opacity: 1;
+      }
+
+      48% {
+        opacity: 1;
+        transform: translateX(75px);
+      }
+
+      50%, 100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes take {
+      0%, 48% {
+        opacity: 0;
+        transform: translateX(90px);
+      }
+
+      50% {
+        opacity: 1;
+        transform: translateX(90px);
+      }
+
+      60% {
+        opacity: 1;
+        transform: none;
+      }
+
+      95%, 100% {
+        opacity: 1;
+        transform: translateX(-220px);
+      }
+    }
+
+    .sow1 { animation: sow1 1.8s linear infinite; }
+    .sow2 { animation: sow2 1.8s linear infinite; }
+    .sow3 { animation: sow3 1.8s linear infinite; }
+    .tolak { animation: tolak 5s infinite; }
+    .no { animation: no 5s infinite; }
+    .antar { animation: antar 5s infinite; }
+    .bayar { animation: bayar 5s infinite; }
+
+    @keyframes sow1 {
+      0% {
+        transform: none;
+      }
+
+      45% {
+        transform: translate(40px, -35px);
+      }
+
+      100% {
+        transform: translate(90px, 85px);
+      }
+    }
+
+    @keyframes sow2 {
+      0% {
+        transform: none;
+      }
+
+      45% {
+        transform: translate(75px, -45px);
+      }
+
+      100% {
+        transform: translate(160px, 90px);
+      }
+    }
+
+    @keyframes sow3 {
+      0% {
+        transform: none;
+      }
+
+      45% {
+        transform: translate(110px, -30px);
+      }
+
+      100% {
+        transform: translate(230px, 80px);
+      }
+    }
+
+    @keyframes tolak {
+      0%, 100% {
+        transform: none;
+      }
+
+      35%, 65% {
+        transform: translateX(200px);
+      }
+
+      95% {
+        transform: none;
+      }
+    }
+
+    @keyframes no {
+      0%, 38%, 72%, 100% {
+        opacity: 0;
+      }
+
+      42%, 68% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes antar {
+      0% {
+        transform: none;
+      }
+
+      55%, 100% {
+        transform: translateX(220px);
+      }
+    }
+
+    @keyframes bayar {
+      0%, 58% {
+        opacity: 0;
+        transform: none;
+      }
+
+      62% {
+        opacity: 1;
+      }
+
+      85% {
+        opacity: 1;
+        transform: translateX(65px);
+      }
+
+      90%, 100% {
+        opacity: 0;
+        transform: translateX(65px);
+      }
+    }
+
+    #net {
+      min-width: 760px;
+    }
+
+    .scroll {
+      max-width: 100%;
+      margin: 28px 0 10px;
+      padding: 14px;
+      overflow-x: auto;
+      background: rgba(251, 246, 233, 0.65);
+      border: 1px solid rgba(46, 36, 28, 0.08);
+      border-radius: 18px;
+    }
+
+    center {
+      margin: 10px 0 28px;
+      color: #766b5d;
+    }
+
+    #yr {
+      margin-left: 8px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(90px, 110px) minmax(60px, 1fr) minmax(55px, 75px);
+      gap: 12px;
+      align-items: center;
+      margin: 14px 0;
+      font-size: 12px;
+    }
+
+    .bar i {
+      display: block;
+      min-width: 2px;
+      height: 15px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #d9cf8a, var(--g));
+      transition: width 0.5s;
+    }
+
+    .bar:hover,
+    .bar.hl {
+      font-weight: 700;
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .tiles i {
+      aspect-ratio: 1;
+      border-radius: 7px;
+      background: var(--g);
+    }
+
+    .tiles i:hover {
+      outline: 3px solid var(--r);
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100% - 28px, 600px);
+        padding-top: 18px;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 18px;
+      }
+
+      nav {
+        width: 100%;
+      }
+
+      nav a {
+        padding: 8px 12px;
+      }
+
+      .row,
+      .row.home {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 18px;
+        margin: 20px 0 28px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .bar {
+        grid-template-columns: 82px minmax(40px, 1fr) 58px;
+        gap: 8px;
+        font-size: 11px;
+      }
+
+      .tiles {
+        gap: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sway,
+      .cloud,
+      .pulse,
+      .cruise {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div>
+        <b>AgriFlow</b><br>
+        <small>Visualisasi rantai pasok beras, Kab. Jember</small>
+      </div>
+
+      <nav>
+        <a href="#beranda">Beranda</a>
+        <a href="#data">Data Produksi</a>
+        <a href="#panduan">Panduan</a>
       </nav>
     </header>
 
-    <main class="stage-layout">
-      <section class="scene-card" aria-label="Ilustrasi tahap rantai pasok">
-        <div class="scene-wrap" id="sceneWrap">
-          <img id="sceneImg" alt="" width="760" height="470">
-          <div class="scene-empty" id="sceneEmpty" hidden>Ilustrasi belum tersedia.</div>
-          <div class="hotspots" id="hotspots"></div>
-        </div>
-        <p class="object-info" id="objectInfo" aria-live="polite">Klik petani, sawah, atau ikatan padi untuk melihat penjelasannya.</p>
-      </section>
+    <div id="view"></div>
+  </main>
 
-      <aside class="info-card" aria-live="polite">
-        <span class="tag" id="stageTag">TAHAP 1 / 4</span>
-        <h1 id="stageTitle">Produksi</h1>
-        <p class="subtitle" id="stageSubtitle"></p>
-        <hr>
-        <ol class="steps" id="stageSteps"></ol>
+  <script src="data.js"></script>
 
-        <div class="metric">
+  <script>
+    const $ = s => document.querySelector(s);
+
+    const STAGE = [
+      ["Produksi", "Petani menyemai bibit hingga panen", ["Bibit disemai, ditanam, dan dirawat", "Padi dipanen, gabah dijemur dan diikat", "Dijual ke pengepul atau penggilingan"], "Produksi padi per kecamatan", "#3d5a3a"],
+      ["Milling", "Gabah dikumpulkan dan digiling jadi beras", ["Pengepul mengumpulkan gabah petani", "Gabah digiling, kulit gabah dikupas", "Beras keluar dan dikarungkan"], "Rendemen giling", "#a5774f"],
+      ["Packaging", "Beras dikemas untuk dijual", ["Beras ditimbang dan dimasukkan", "Karung disegel", "Dikemas ukuran retail"], "Kapasitas kemas (kg per hari)", "#d9a441"],
+      ["Distribusi", "Beras disalurkan ke pasar dan toko", ["Distributor memuat beras dari gudang", "Dikirim ke pasar atau toko pengecer", "Dibeli konsumen di pasar atau toko"], "Harga beras (Rp per kg)", "#c25b3a"]
+    ];
+
+    const NODE = [
+      ["Pembibitan", "Benih disemai sampai tumbuh menjadi bibit", ["Benih dipilih", "Benih disebar di persemaian", "Bibit dirawat hingga siap tanam"]],
+      ["Tanam", "Bibit dipindahkan ke sawah", ["Sawah diolah dan diairi", "Bibit ditanam berbaris", "Padi dirawat hingga matang"]],
+      ["Panen", "Padi matang dipanen", ["Padi dipotong dengan sabit", "Gabah dirontokkan", "Gabah dijemur"]],
+      ["Pengepul", "Petani menyerahkan hasil panen", ["Petani membawa gabah", "Pengepul menerima dan menimbang", "Petani dibayar"]],
+      ["Penggilingan", "Gabah digiling menjadi beras", ["Gabah masuk ke corong", "Kulit gabah dikupas", "Beras keluar ke karung"]],
+      ["Gudang dan pengemasan", "Beras dikemas 5 kg", ["Kemasan diisi beras", "Kemasan disegel", "Disimpan sebelum dikirim"]],
+      ["Distributor", "Beras diangkut dari gudang", ["Karung dimuat ke truk", "Truk berangkat", "Menuju pasar atau toko"]],
+      ["Pasar/Toko", "Beras sampai di pengecer", ["Truk tiba", "Karung diturunkan", "Beras dijual eceran"]],
+      ["Konsumen", "Konsumen membeli beras di toko", ["Konsumen datang ke toko", "Membayar beras", "Membawa beras pulang"]]
+    ];
+
+    const draw = n => `<g transform="translate(${n.x} ${n.y}) scale(${n.s})" ${n.go != null ? `data-go="${n.go}"` : ''}><g class="anim ${n.a}" style="animation-delay:${n.d}s">${n.img ? `<image href="assets/${n.img}.svg" width="${n.w}" height="${n.h}"/>` : ''}${n.k.map(draw).join('')}</g></g>`;
+
+    const scene = (i, c = '') => `<svg id="stage" class="${c}" viewBox="0 0 800 440">${SCENES[i].map(draw).join('')}</svg>`;
+
+    const P = [[50, 110], [145, 110], [240, 110], [345, 45], [440, 110], [560, 110], [655, 110], [750, 110], [845, 110]];
+
+    const NAMA = "Pembibitan,Tanam,Panen,Pengepul,Penggilingan,Gudang,Distributor,Pasar/Toko,Konsumen".split(",");
+
+    const OF = [0, 0, 0, 1, 1, 2, 3, 3, 3];
+
+    const E = [
+      [0, 1],
+      [1, 2],
+      [2, 3],
+      [3, 4],
+      [2, 4, "gabah langsung"],
+      [4, 5, "beras"],
+      [5, 6, "beras karung"],
+      [6, 7, "beras"],
+      [7, 8, "eceran"]
+    ];
+
+    function net(st) {
+      const lk = st >= 9;
+      const g = lk || st < 0 ? -1 : OF[st];
+
+      let h = `<div class="scroll"><svg id="net" viewBox="0 0 900 290" font-size="11" text-anchor="middle">`;
+
+      STAGE.forEach((s, i) => {
+        const [a, b] = [[20, 270], [315, 470], [525, 595], [625, 875]][i];
+
+        h += `<path d="M${a} 12H${b}" stroke="${s[4]}" stroke-width="${i == g ? 4 : 2}"/><text x="${(a + b) / 2}" y="9" font-weight="700" fill="${s[4]}">${s[0]}</text>`;
+      });
+
+      const edge = (d, on, now, c) => {
+        h += `<path d="${d}" fill="none" stroke="${on ? c : '#cdbf9c'}" stroke-width="${now ? 4 : 2}" ${on ? '' : 'stroke-dasharray="5 4"'}/>`;
+
+        if (now) {
+          h += `<circle class="token" r="6" fill="#d9a441" visibility="hidden"><animateMotion dur="1.8s" repeatCount="indefinite" path="${d}"/></circle>`;
+        }
+      };
+
+      E.forEach(([a, b, t]) => {
+        edge(`M${P[a]}L${P[b]}`, st >= 0 && b <= (lk ? 2 : st), b == st, '#3d5a3a');
+
+        if (t) {
+          h += `<text x="${(P[a][0] + P[b][0]) / 2}" y="102" fill="#6e452c" font-size="9">${t}</text>`;
+        }
+      });
+
+      const AP = [345, 470, 595, 720];
+
+      [
+        'M240 138V215H345',
+        'M345 215H470',
+        'M470 215H595',
+        'M595 215H720',
+        'M720 215H845V138'
+      ].forEach((d, j) => edge(d, lk && (j <= st - 9 || st == 12), j == st - 9, '#c25b3a'));
+
+      const node = (i, x, y, img, no, name, on, c) => {
+        h += `<g data-go="${i}" tabindex="0" role="button" aria-label="${name}">${on ? `<circle cx="${x}" cy="${y}" r="30" fill="${c}" opacity=".3"/>` : ''}<image href="assets/${img}.svg" x="${x - 24}" y="${y - 24}" width="48" height="48"/><circle cx="${x + 18}" cy="${y - 18}" r="9" fill="#2e241c"/><text x="${x + 18}" y="${y - 14}" fill="#fff" font-size="10">${no}</text><text x="${x}" y="${y + 40}" font-weight="${on ? 700 : 400}">${name}</text></g>`;
+      };
+
+      P.forEach(([x, y], i) => {
+        node(i, x, y, 'icon' + i, i + 1, NAMA[i], i == st, i == st ? STAGE[g][4] : '');
+      });
+
+      AP.forEach((x, j) => {
+        node(9 + j, x, 215, 'alt' + j, 'ABCD'[j], TL[j][0], st == 9 + j, '#c25b3a');
+      });
+
+      h += `<text x="530" y="280" font-weight="700" fill="#c25b3a">Jalur tidak laku: giling sendiri, lalu jual sendiri</text>`;
+
+      return h + `</svg></div><center><small>Klik bulatan untuk berpindah tahap</small></center>`;
+    }
+
+    let year = DATA[DATA.length - 1].tahun;
+
+    const fmt = n => Math.round(n).toLocaleString('id-ID');
+
+    const rows = () => DATA.filter(d => d.tahun == year);
+
+    const TL = [
+      ["Ditolak pengepul", "Gabah tidak terserap, petani membawanya pulang."],
+      ["Jasa giling", "Petani membawa gabah ke selep dan membayar ongkos giling."],
+      ["Jadi beras", "Gabah digiling. Beras tetap milik petani."],
+      ["Jual sendiri", "Petani menjual berasnya di pasar."]
+    ];
+
+    function render() {
+      const h = location.hash.slice(1) || 'beranda';
+      const m = h.match(/^tahap([1-9])$/);
+      const v = $('#view');
+      const a2 = h.match(/^laku([1-4])$/);
+
+      const bind = () => {
+        $('#play').onclick = e => {
+          const on = $('#stage').classList.toggle('playing');
+
+          e.target.textContent = on ? '⏸ Hentikan animasi' : '▶ Putar animasi';
+          e.target.setAttribute('aria-pressed', on);
+
+          document.querySelectorAll('.token').forEach(t => {
+            t.setAttribute('visibility', on ? 'visible' : 'hidden');
+          });
+        };
+      };
+
+      document.querySelectorAll('nav a').forEach(a => {
+        a.classList.toggle('on', a.hash == '#' + (m || a2 ? 'beranda' : h));
+      });
+
+      if (a2) {
+        const j = a2[1] - 1;
+
+        v.innerHTML = `<div class="row">${scene(10 + j)}<div class="card"><small style="color:var(--r)">Jalur tidak laku, langkah ${j + 1} dari 4</small><h2>${TL[j][0]}</h2><p>${TL[j][1]}</p><button class="pri" id="play" aria-pressed="false">▶ Putar animasi</button></div></div>${net(9 + j)}`;
+
+        bind();
+
+      } else if (m) {
+        const i = m[1] - 1;
+        const g = OF[i];
+        const s = STAGE[g];
+        const n = NODE[i];
+
+        v.innerHTML = `<div class="row">${scene(i + 1)}<div class="card"><small style="color:${s[4]}">Kelompok ${s[0]}, langkah ${i + 1} dari 9</small><h2>${n[0]}</h2>${n[1]}<ol>${n[2].map(x => `<li>${x}</li>`).join('')}</ol><button class="pri" id="play" aria-pressed="false">▶ Putar animasi</button></div></div>${net(i)}`;
+
+        bind();
+
+      } else if (h == 'data') {
+        const key = 'produksi_ton';
+        const unit = 'ton';
+        const r = rows();
+        const sort = [...r].sort((a, b) => b[key] - a[key]);
+        const max = +sort[0][key];
+        const tot = r.reduce((a, d) => a + +d[key], 0);
+        const nol = r.filter(d => +d[key] == 0).map(d => d.kecamatan);
+
+        v.innerHTML = `<p>Tahun <select id="yr">${[...new Set(DATA.map(d => d.tahun))].map(y => `<option ${y == year ? 'selected' : ''}>${y}</option>`).join('')}</select></p>
+          <div class="row" style="align-items:start">
+            <div class="card">
+              <h2>10 kecamatan tertinggi (${unit})</h2>
+              ${sort.slice(0, 10).map(d => `<div class="bar" data-k="${d.kecamatan}"><span>${d.kecamatan}</span><span><i style="width:${d[key] / max * 100}%"></i></span><span>${fmt(d[key])}</span></div>`).join('')}
+            </div>
+
+            <div class="card">
+              <h2>Peta skematis</h2>
+              <div class="tiles">
+                ${r.map(d => `<i data-k="${d.kecamatan}" title="${d.kecamatan}: ${fmt(d[key])} ${unit}" style="opacity:${.15 + .85 * d[key] / max}"></i>`).join('')}
+              </div>
+              <p>
+                Total <b>${fmt(tot)} ${unit}</b><br>
+                Rata-rata <b>${fmt(tot / r.length)} ${unit}</b><br>
+                Jumlah kecamatan <b>${r.length}</b>
+                ${nol.length ? `<br><small>Tercatat 0 ton: ${nol.join(', ')}</small>` : ''}
+              </p>
+            </div>
+          </div>`;
+
+        $('#yr').onchange = e => {
+          year = e.target.value;
+          render();
+        };
+
+        v.querySelectorAll('.tiles i').forEach(t => {
+          t.onmouseenter = () => v.querySelectorAll('.bar').forEach(b => {
+            b.classList.toggle('hl', b.dataset.k == t.dataset.k);
+          });
+        });
+
+      } else if (h == 'panduan') {
+        v.innerHTML = `<div class="card" style="margin-top:16px">
+          <h2>Panduan</h2>
+          <ol>
+            <li>Di Beranda, klik objek pada gambar atau bulatan pada diagram.</li>
+            <li>Di halaman tahap, tekan Putar animasi.</li>
+            <li>Klik bulatan diagram untuk pindah tahap.</li>
+            <li>Di Data Produksi, pilih tahun, lalu arahkan kursor ke petak.</li>
+          </ol>
+        </div>`;
+
+      } else {
+        v.innerHTML = `<div class="row home">
           <div>
-            <span class="metric-label" id="metricLabel"></span>
-            <strong class="metric-value" id="metricValue"></strong>
-            <span class="metric-unit" id="metricUnit"></span>
+            <h1>Dari sawah sampai ke pasar.</h1>
+            <p>Ikuti perjalanan sebutir padi menjadi beras di meja makan. Klik setiap tahap untuk melihat prosesnya.</p>
+            <a class="btn pri" href="#tahap1">Mulai dari Produksi</a>
+            <a class="btn" href="#data">Lihat data</a>
           </div>
-          <div class="bars" id="bars" aria-hidden="true"></div>
+          ${scene(0, 'home-s')}
         </div>
-        <p class="footnote">* data contoh, akan diganti data BPS / Satu Data Jember</p>
+        ${net(-1)}`;
+      }
+    }
 
-        <button class="play" id="playBtn" type="button">
-          <span class="play-icon" aria-hidden="true"></span>
-          <span id="playLabel">Putar animasi</span>
-        </button>
-        <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-      </aside>
-    </main>
+    const go = e => {
+      const t = e.target.closest('[data-go]');
 
-    <nav class="stepper" id="stepper" aria-label="Pilih tahap rantai pasok"></nav>
-    <p class="hint">Klik bulatan untuk berpindah tahap. Tombol panah kiri dan kanan juga bisa dipakai.</p>
-  </div>
+      if (t) {
+        location.hash = +t.dataset.go < 9
+          ? 'tahap' + (+t.dataset.go + 1)
+          : 'laku' + (t.dataset.go - 8);
+      }
+    };
 
-  <script src="app.js"></script>
+    document.addEventListener('click', go);
+
+    document.addEventListener('keydown', e => {
+      if (e.key == 'Enter') go(e);
+    });
+
+    addEventListener('hashchange', render);
+
+    render();
+  </script>
 </body>
 </html>
